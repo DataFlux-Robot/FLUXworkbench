@@ -1,0 +1,23 @@
+.site-icp {
+  margin: 0;
+  padding: 0 24px max(16px, env(safe-area-inset-bottom));
+  background: var(--night, #10151c);
+  color: var(--night-muted, #bdc5d1);
+  font: 400 0.875rem/1.5 var(--font-body, system-ui);
+  text-align: center;
+}
+.site-icp a {
+  display: inline-block;
+  padding: 10px 4px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.site-icp a:hover,
+.site-icp a:focus-visible {
+  color: var(--night-text, #f1f4f8);
+}
+.site-icp a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
