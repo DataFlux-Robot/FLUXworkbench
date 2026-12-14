@@ -1,57 +1,70 @@
-# Flux Workbench
+[![Flux Workbench — 让 AI 在真实硬件上验证想法。数瀚衍动 DataFlux Dynamics 的开源硬件工作台，配图为官网 AI 概念影像。](docs/media/workbench/hero.jpg)](https://www.datafluxdynamics.ltd/fluxworkbench/)
 
-**面向嵌入式与机器人开发的开源 AI 硬件工作台**
+<p align="center">
+  <a href="https://github.com/DataFlux-Robot/FLUXworkbench/releases/latest"><strong>下载桌面版</strong></a>　 · 　<a href="docs/showcase.md">实验室实录</a>　 · 　<a href="docs/examples/board-handoff/README.md">离线体验</a>　 · 　<a href="CONTRIBUTING.md">参与共建</a>　 · 　<a href="README.en.md"><strong>English</strong></a>
+</p>
 
-An open-source AI workbench for embedded systems and robotics.
+**Flux Workbench 是[数瀚衍动](https://www.datafluxdynamics.ltd/)开源的 AI 硬件工作台。** 它让 AI 智能体读懂电路板的连线，调用调试探针验证芯片，把排障经验整理成下一位开发者和智能体可以复用的技能。
 
-[项目演示](docs/showcase.md) · [下载安装](https://github.com/DataFlux-Robot/FLUXworkbench/releases/latest) · [无硬件示例](docs/examples/board-handoff/README.md) · [参与开发](CONTRIBUTING.md) · [English](README.en.md) · [MIT](LICENSE)
+[![16 秒工作台实录。点选热成像传感器后，PA5 和 PA6 高亮。真板读回芯片标识，模拟告警改变任务顺序，最后打开 DevReady 档案。](docs/media/workbench/bench.gif)](docs/showcase.md)
 
-**一块板调通之后，下一位工程师能接着做什么？** 打开 Flux Workbench，就能查到传感器接在哪个引脚、上次测试通过了哪些步骤、遇到同样的故障时该先查哪里。
+<p align="center">
+  <a href="https://www.bilibili.com/video/BV1LeKw6JEJk">观看完整教程 · 4 分 09 秒</a>　 · 　<a href="https://github.com/DataFlux-Robot/FLUXworkbench/raw/refs/heads/main/docs/media/fluxworkbench-tutorial.mp4">下载 MP4</a>　 · 　<a href="docs/tutorials/README.md">按步骤查看</a>
+</p>
 
-[数瀚衍动（DataFlux Dynamics）](https://www.datafluxdynamics.ltd/fluxworkbench/)开发了这套桌面工作台，把电路设计文件、调试探针和测试记录放进同一条工作流。你可以让 AI 助手引导操作，将结果保存为可读的 DevReady 板卡档案，交给同事或下一个 AI 智能体复用。
+## 把一次排障变成 AI 技能
 
-[![Flux Workbench 工作台实录，依次展示设备识别、真板验证、连线查询、任务调度与板卡档案](docs/media/hero-montage.gif)](docs/showcase.md)
+假设你接手一块机器人控制板。惯性传感器的时钟和数据线接在哪里？上一次导入工程时，为什么找不到数据线？
 
-[观看 4 分 09 秒中文教程](https://www.bilibili.com/video/BV1LeKw6JEJk) · [下载 MP4](https://github.com/DataFlux-Robot/FLUXworkbench/raw/refs/heads/main/docs/media/fluxworkbench-tutorial.mp4) · [按功能看动图](docs/tutorials/README.md)
+在仓库根目录运行下面一行。示例使用 Python 3.12 和自带 FTS5 的 SQLite，无需开发板、模型密钥或第三方 Python 包。
 
-本项目入选[青年开源专项基金种子计划第二批基础级项目](https://www.metax-tech.com/ndetail/12707.html)。
+```bash
+python3 -X utf8 docs/examples/board-handoff/demo.py
+```
 
-## 从哪一步开始？
+```text
+PB6 -> IMU_SCL -> DemoIMU(U2.SCL)
+PB7 -> IMU_SDA -> DemoIMU(U2.SDA)
+sensor-demo.flux -> 5 skills
+sensor-demo-troubleshoot/SKILL.md
+Check that the PB7 label matches IMU_SDA in the netlist.
+```
 
-| 你手头有什么 | 可以先做什么 | 能看到什么 |
+前两行来自[示例设计文件](docs/examples/board-handoff/README.md)。最后一行是工程师写下的排查方法。工作台把它保存到板卡档案，再写进智能体的排障指南。你可以[保留生成文件，或改错一条网络名](docs/examples/board-handoff/README.md#保留一份可以检查的结果)，看看哪一步会拦住错误的交接。
+
+## 当 AI 正在推理，调试探针掉线了
+
+工作台用同一条队列调度设备、硬件在环测试、模型和构建任务。下面的实验只有两个执行槽。模拟告警发生时，测试和推理都在运行。
+
+[![调度演示的设定时间。1.6 秒出现模拟告警，两个执行槽分别在 2 秒、2.2 秒交给设备任务，6 秒恢复构建和存档。](docs/media/workbench/dispatch.png)](docs/tutorials/07-kernel-scheduler.md)
+
+已开始的调用正常结束。设备任务先拿到空出的执行槽，排队中的构建任务等到告警解除才开始。图中时间来自演示脚本的设定，描述应用层派发顺序，不代表硬实时响应指标。
+
+[复现调度实验](docs/tutorials/07-kernel-scheduler.md) · [查看队列实现](app/main/mcp_orchestrator.ts) · [查看硬件在环测试](app/main/kernel/hil.smoke.ts)
+
+## 从你的设备开始
+
+| 手头的任务 | 在工作台里怎么做 | 可核对的结果 |
 | --- | --- | --- |
-| 只有电脑 | [运行离线交接示例](docs/examples/board-handoff/README.md) | 从两份示例文件读出传感器连线，保存并读回一条排查经验 |
-| 一份电路板工程 | [导入 CubeMX 配置和 Altium/Protel 网表](docs/tutorials/01-pcb-to-bsp.md) | 查找微控制器、外设和引脚，点选器件查看关联网络 |
-| 一块支持的开发板 | [识别调试探针](docs/tutorials/02-device-onboard.md)，[查看真板验证过程](docs/tutorials/03-real-bringup-and-bind.md) | 检查芯片标识、任务步骤和验证结果 |
-| 一项测试任务 | [查看硬件在环测试计划](examples/hil/gpio_smoke.json) | 按依赖关系运行步骤，记录断言结果、失败项和跳过项 |
-| 一次需要交接的调试 | [打开 DevReady 档案](docs/tutorials/04-devready-asset.md) | 查看引脚、工程资料、排查经验和已有测试历史 |
+| 接手一块新板 | [导入 CubeMX 配置和 Altium / Protel 网表](docs/tutorials/01-pcb-to-bsp.md) | 点选器件，沿高亮网络回查引脚 |
+| 确认探针和芯片通信 | [查看 NUCLEO-H743ZI2 真板实录](docs/tutorials/03-real-bringup-and-bind.md) | 读回芯片标识 `0x20036450` |
+| 验证固件行为 | [让 AI 起草计划](brain/flux_insight_mcp.py)，[按依赖执行测试](app/main/kernel/hil_runner.ts) | 核对步骤断言、失败日志和跳过原因 |
+| 把项目交给同事 | [生成 DevReady 档案](brain/flux_brain/devready.py)和[智能体技能](brain/flux_brain/board_skillgen.py) | 查看引脚、测试历史和排障方法 |
 
-> **首次体验建议断开调试探针。** 真板模式可以自动选择已连接的设备。绑定阶段会擦写目标 Flash 扇区，操作前请核对存储布局并备份数据。详见[安装与真板注意事项](INSTALL.md)。
+[下载 Windows、macOS 或 Linux 桌面版](https://github.com/DataFlux-Robot/FLUXworkbench/releases/latest) · [安装与源码启动](INSTALL.md) · [板卡配置](skills/boards.json) · [使用支持](SUPPORT.md)
 
-## AI、硬件和测试如何协作？
-
-**用工程数据回答问题。** [小 Flux 助手](docs/tutorials/05-desk-pet-guided.md)可以把自然语言请求匹配到已有流程，逐步高亮控件。配置模型后，AI 还可以检索板卡资料、生成测试计划、分析失败日志。设计文件由[解析器](brain/flux_brain/pcb_ingest.py)读取，测试结果由[执行器](app/main/kernel/hil_runner.ts)记录。
-
-**让设备任务优先。** [OpenOCD 设备代理](app/main/kernel/agents/openocd.ts)连接调试工具。工作台按告警、设备、硬件在环、AI 与构建、后台任务五档优先级组织任务。演示中，模拟探针失联后，低优先级调用留在队列里，空出的执行槽优先交给设备任务。告警解除后，队列恢复。
-
-[![模拟探针失联时，排队中的低优先级调用暂停，设备任务优先获得空闲槽位](docs/tutorials/media/07-kernel-scheduler.gif)](docs/tutorials/07-kernel-scheduler.md)
-
-这是应用层调度。已在执行的调用会继续运行。可查看[队列实现](app/main/mcp_orchestrator.ts)和[演示步骤](docs/tutorials/07-kernel-scheduler.md)。
-
-**把排查经验带到下次。** [DevReady](brain/flux_brain/devready.py) 将板卡信息、调试经验与任务历史写入 JSON 格式的 `.flux` 文件。例如，新同事可以先查看某条 I²C 总线的引脚和上次的排查记录，再决定哪些连线需要实测。分享档案前，请移除设备标识、内部路径和私有资料。
-
-## 安装与开发
-
-[桌面版](https://github.com/DataFlux-Robot/FLUXworkbench/releases/latest)支持 Windows x64、macOS Apple Silicon 和 Linux x86-64。安装包内含 Python 运行时。完整真板流程以 Linux 为主，板卡适配范围请查阅[配置清单](skills/boards.json)。使用 AI 功能需另行配置模型。
-
-- [安装、首次体验与源码启动](INSTALL.md)
-- [无硬件示例与预期输出](docs/examples/board-handoff/README.md)
-- [开发者指南与验证方法](CONTRIBUTING.md) · [技术支持](SUPPORT.md) · [安全问题](SECURITY.md)
+> **首次体验请断开调试探针。** 真板流程以 Linux 为主，可能自动选择已连接设备。绑定会擦写目标 Flash 扇区，请先核对分区并备份。AI 对话与测试计划生成需配置模型。[操作前须知](INSTALL.md#连接真板前)
 
 ## 和数瀚衍动一起做硬件
 
-在数瀚衍动的 [FluxPRSI 研发体系](https://www.datafluxdynamics.ltd/technology/fluxprsi/)中，Workbench 连接需求、实验和验收记录。团队也在探索从机器人参数化设计到混合现实装配的协作方式。[查看研发方向与公开范围](docs/showcase.md#数瀚衍动的机器人研发)。
+[![数瀚衍动的愿景，让机器越来越快地创造人真正需要的机器。官网 AI 概念影像。](docs/media/workbench/mission.jpg)](https://www.datafluxdynamics.ltd/vision/)
 
-欢迎带来一份可公开的板卡配置、一次可复现的失败测试，或一段实验课教程。可以从[提交板卡适配需求](https://github.com/DataFlux-Robot/FLUXworkbench/issues/new?template=board.yml)或[贡献指南](CONTRIBUTING.md)开始。
+我们希望机器人换一块控制板时，团队只需重新验证发生变化的部分。这也是数瀚衍动研发 [FluxPRSI](https://www.datafluxdynamics.ltd/technology/fluxprsi/) 的起点。Workbench 负责组织任务和实验，DevReady 留下下一次设计可以查证的记录。
 
-本仓库采用 [MIT 许可证](LICENSE)，部分代码源自 OpenWork，原作者署名保留在许可证中。
+团队还开源了电路板设计工具 [FluxPCB](https://github.com/DataFlux-Robot/fluxpcb)。[机器人参数化设计与混合现实装配](docs/showcase.md#从开发板到整机)属于公司的扩展研发，当前开源桌面版未包含这些原型。
+
+**下一块板，由你来选。** [告诉我们板卡型号和你想验证的任务](https://github.com/DataFlux-Robot/FLUXworkbench/issues/new?template=board.yml)，或[贡献一个能复现的测试](CONTRIBUTING.md)。想留着下次调板时用，可以给仓库点一颗 **Star**。
+
+本项目入选[青年开源专项基金种子计划第二批基础级项目](https://www.metax-tech.com/ndetail/12707.html)。
+
+[数瀚衍动官网](https://www.datafluxdynamics.ltd/) · [研究](https://www.datafluxdynamics.ltd/research/) · [合作与交流](https://www.datafluxdynamics.ltd/partners/) · [安全反馈](SECURITY.md) · [MIT 许可证与 OpenWork 署名](LICENSE)

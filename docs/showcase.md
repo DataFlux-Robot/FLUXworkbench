@@ -1,51 +1,70 @@
-# Flux Workbench 现场演示
+[![Flux Workbench 实验室实录，四个看得见结果的硬件实验。封面为数瀚衍动官网概念图。](media/workbench/bench.jpg)](../README.md)
 
-<img src="media/dataflux.svg" alt="数瀚衍动" width="44" align="left">
+<p align="center">
+  <a href="../README.md">项目首页</a>　 · 　<a href="https://www.bilibili.com/video/BV1LeKw6JEJk">中文演示 · 4 分 09 秒</a>　 · 　<a href="https://github.com/DataFlux-Robot/FLUXworkbench/releases/latest">下载体验</a>　 · 　<a href="showcase.en.md">English</a>
+</p>
 
-**数瀚衍动 · DataFlux Dynamics**
+**一块板交给 AI 调试，怎么判断它做对了？** 先看设计文件给出的连线，再看设备读回的值，最后检查失败能否被识别、经验能否留给下一次。这四个独立实验分别使用公开工程、真实开发板、模拟设备和合成输入。
 
-[项目主页](https://www.datafluxdynamics.ltd/fluxworkbench/) · [开源代码](../README.md) · [下载桌面版](https://github.com/DataFlux-Robot/FLUXworkbench/releases/latest) · [参与共建](../CONTRIBUTING.md)
+## 01　传感器到底接在哪里？
 
-**一块机器人控制板，换人后还要从头调吗？** 以下三个片段分别演示如何查连线、确认芯片身份和交接调试经验。它们来自不同示例工程，可独立查看。
+在 Vigilator 工程里点选热成像传感器 **MLX90640**，连接图会突出显示 **PA5 和 PA6**。这些引脚来自 CubeMX 配置与网表的匹配。工程师可以回到原理图，逐条核对。
 
-[播放中文教程](https://www.bilibili.com/video/BV1LeKw6JEJk) · [下载完整视频，4 分 09 秒](https://github.com/DataFlux-Robot/FLUXworkbench/raw/refs/heads/main/docs/media/fluxworkbench-tutorial.mp4) · [无需硬件，自己试一次](examples/board-handoff/README.md)
-
-## 1. 传感器接在哪两个引脚上？
-
-打开一份陌生的电路板工程，先点选热成像传感器 MLX90640。连接图会高亮 PA5 和 PA6。工作台把 CubeMX 配置中的引脚功能与网表中的器件关联起来，工程师可以沿着连线回查设计。
-
-[![点选传感器后高亮两条连接线](tutorials/media/01-pcb-to-bsp.gif)](tutorials/01-pcb-to-bsp.md)
+[![点选 MLX90640 后，图中同时高亮 PA5 和 PA6。](tutorials/media/01-pcb-to-bsp.gif)](tutorials/01-pcb-to-bsp.md)
 
 [查看导入步骤](tutorials/01-pcb-to-bsp.md) · [查看解析器](../brain/flux_brain/pcb_ingest.py)
 
-## 2. 接入的真板能读到什么？
+## 02　芯片真的回应了吗？
 
-这段录屏使用 NUCLEO-H743ZI2 开发板。工作台通过调试探针读取芯片标识，验证步骤显示 `0x20036450`。它说明这次探针通信能读到目标标识。固件功能还要通过单独的测试来验证。
+这段 **NUCLEO-H743ZI2 真板录屏**中，调试探针读到了 `0x20036450`。这个值能证明当时可以读取芯片标识。要判断固件功能是否正常，还需要一项能失败的测试。
 
-[![NUCLEO-H743ZI2 的任务记录，展示芯片验证与档案绑定](tutorials/media/03-real-bringup-and-bind.gif)](tutorials/03-real-bringup-and-bind.md)
+[![工作台真实操作片段，第二段展示 NUCLEO-H743ZI2 的芯片标识。第三段是独立的模拟告警。](media/workbench/bench.gif)](tutorials/03-real-bringup-and-bind.md)
 
-现场可直接播放录屏。若要复现真板流程，请先查看[绑定阶段的 Flash 擦写说明](tutorials/03-real-bringup-and-bind.md)。
+[查看原始录屏](tutorials/03-real-bringup-and-bind.md) · [OpenOCD 设备代理](../app/main/kernel/agents/openocd.ts) · [真板操作须知](../INSTALL.md#连接真板前)
 
-## 3. 下一位开发者拿到什么？
+> 真板流程可能自动选择设备、暂停或复位芯片，绑定阶段会擦写 Flash 扇区。首次体验请断开探针。
 
-打开 DevReady 档案，先查引脚分布，再读调试记录。团队可以把遇到的症状和有效修复方法一起保存。下次改版时，接手的人可以据此决定哪些配置可沿用、哪些测试要重跑。
+## 03　同一项测试能识别故障吗？
 
-[![DevReady 的引脚、调试经验与档案视图](tutorials/media/04-devready-asset.gif)](tutorials/04-devready-asset.md)
+把同一份 [GPIO 测试计划](../examples/hil/gpio_smoke.json)交给两个模拟场景。执行器两次读取 GPIO 输出寄存器，间隔 200 毫秒，然后由 `toggle` 断言比较两次读数。
 
-[查看档案结构](tutorials/04-devready-asset.md) · [用两份合成设计文件复现交接](examples/board-handoff/README.md)
+| 模拟输入 | 执行器返回 | 结果解读 |
+| --- | --- | --- |
+| [正常场景](../spike/mock-scenarios/stm32f103_default.json) | `PASS` | 两次读数不同 |
+| [故障场景](../spike/mock-scenarios/stm32f103_fault.json) | `FAIL · toggle` | 两次读数相同，执行器定位到失败步骤 |
 
-## AI 和硬件如何协作？
+[测试脚本](../app/main/kernel/hil.smoke.ts)要求这两种结果同时成立。模拟后端验证了断言逻辑，LED 在真板上是否闪烁仍需实测。
 
-[小 Flux](tutorials/05-desk-pet-guided.md)根据自然语言请求引导用户操作。工作台也可以调用模型生成测试计划、分析日志。设备告警发生时，[调度器](tutorials/07-kernel-scheduler.md)会让排队中的低优先级任务等待，优先把空闲槽位交给设备调用。
+<details>
+<summary><strong>再试一次模拟探针失联，观察两个执行槽</strong></summary>
 
-## 数瀚衍动的机器人研发
+打开桌面版的「内核调度器」，选择「运行抢占演示」。模拟告警期间，已在运行的测试与推理继续完成。空出的执行槽优先交给设备任务，构建任务要等到告警解除。
 
-数瀚衍动希望让每次硬件研发都为下一次设计留下可复用的成果。在 [FluxPRSI](https://www.datafluxdynamics.ltd/technology/fluxprsi/) 体系里，Workbench 用来表达需求、组织实验、记录验收结果。开源桌面版从开发板这一环做起。
+![演示脚本设定的调度顺序。橙色线标出告警，绿色线标出恢复。](media/workbench/dispatch.png)
 
-同一团队还开源了 [FluxPCB](https://github.com/DataFlux-Robot/fluxpcb)，用于电路板设计和验证。两个项目可以独立使用。
+[复现步骤和动图](tutorials/07-kernel-scheduler.md) · [事件脚本](../app/main/index.ts) · [任务队列](../app/main/mcp_orchestrator.ts)
 
-团队也在用 **FluxCADStudio** 探索参数化机器人设计，用 **Flux Workbench MR** 在混合现实中按真实比例预览、拆装 Kestrel‑T3 三足机器人。两者属于扩展研发，当前桌面版安装包和本仓库均未包含这些原型。
+</details>
 
-我们希望和高校实验室、板卡厂商、机器人团队一起整理可复现的硬件案例。欢迎[提交一块希望适配的板卡](https://github.com/DataFlux-Robot/FLUXworkbench/issues/new?template=board.yml)，或通过[数瀚衍动官网](https://www.datafluxdynamics.ltd/contact/)交流合作。
+## 04　下一位智能体还记得这次修复吗？
 
-[返回项目首页](../README.md) · [全部演示](tutorials/README.md) · [青年开源专项基金种子计划第二批入选名单](https://www.metax-tech.com/ndetail/12707.html)
+最后一项实验只需 Python。输入两份合成设计文件，保存一条关于 PB7 的手写提示，再检查生成的 `sensor-demo-troubleshoot/SKILL.md` 是否包含同一条提示。
+
+[![合成设计中，PB6 和 PB7 分别经时钟与数据网络接到 U2。](media/workbench/nets.png)](examples/board-handoff/README.md)
+
+```bash
+python3 -X utf8 docs/examples/board-handoff/demo.py
+```
+
+[从零运行并保留输出](examples/board-handoff/README.md) · [DevReady 板卡档案](tutorials/04-devready-asset.md) · [技能生成逻辑](../brain/flux_brain/board_skillgen.py)
+
+## 从开发板到整机
+
+在数瀚衍动的 [FluxPRSI](https://www.datafluxdynamics.ltd/technology/fluxprsi/) 研发体系中，Workbench 组织任务与验收，DevReady 保留板卡配置、测试记录和排障经验。更换控制板之后，哪些设计可以复用、哪些实验必须重跑，团队就有依据可查。
+
+- **开放项目**　[Flux Workbench](../README.md) 用于设备调试与验证。[FluxPCB](https://github.com/DataFlux-Robot/fluxpcb) 用于电路板设计与验证，两者可独立使用。
+- **公司研发**　FluxCADStudio 探索参数化机器人设计。混合现实工坊可按真实比例预览和拆装 Kestrel-T3 三足机器人。团队还在用 [PRSI Seed](https://www.datafluxdynamics.ltd/technology/prsi-seed/) 研究装配与测量。这些原型未包含在开源桌面版内。
+
+[![数瀚衍动愿景，机器帮助人创造下一台机器。官网 AI 概念影像。](media/workbench/mission.jpg)](https://www.datafluxdynamics.ltd/vision/)
+
+[提交你的板卡案例](https://github.com/DataFlux-Robot/FLUXworkbench/issues/new?template=board.yml) · [参与贡献](../CONTRIBUTING.md) · [联系团队](https://www.datafluxdynamics.ltd/partners/) · [全部演示](tutorials/README.md)

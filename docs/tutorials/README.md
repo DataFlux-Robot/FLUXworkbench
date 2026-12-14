@@ -1,6 +1,6 @@
 # Flux Workbench 操作演示
 
-[首页](../../README.md) · [三个演示案例](../showcase.md) · [无硬件示例](../examples/board-handoff/README.md) · [完整视频](https://www.bilibili.com/video/BV1LeKw6JEJk) · [下载 MP4](https://github.com/DataFlux-Robot/FLUXworkbench/raw/refs/heads/main/docs/media/fluxworkbench-tutorial.mp4)
+[首页](../../README.md) · [四个实验案例](../showcase.md) · [无硬件示例](../examples/board-handoff/README.md) · [完整视频](https://www.bilibili.com/video/BV1LeKw6JEJk) · [下载 MP4](https://github.com/DataFlux-Robot/FLUXworkbench/raw/refs/heads/main/docs/media/fluxworkbench-tutorial.mp4)
 
 ## 在 4 分 09 秒的教程中找片段
 

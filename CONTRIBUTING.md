@@ -18,7 +18,7 @@
 
 ## 验证方法
 
-- **无硬件**。按照[交接示例](docs/examples/board-handoff/README.md)运行，检查两条连线和从档案读回的排查记录。试着更改一条网络名，确认断言可以识别错误。
+- **无硬件**。按照[交接示例](docs/examples/board-handoff/README.md)运行，检查两条连线，并对照档案和 AI 排障指南中的同一条记录。在副本里改错一次网络名，确认示例会阻止交接。使用 Node.js 和 Python 3.12 时，可运行 `node evals/runner/run.mjs --flow board-handoff`。
 - **Python 服务**。安装 [Python 依赖](brain/requirements.txt) 后，在仓库根目录运行 `brain/.venv/bin/python scripts/smoke_flux_insight.py`。它会检查服务握手和工具注册，不会调用付费模型。
 - **应用层**。运行 `pnpm --filter @fluxworkbench/app build`，再按照相关演示核对行为。[模拟测试](app/main/kernel/hil.smoke.ts)分别检查正常场景能否通过、故障场景能否在 `toggle` 步骤失败。
 - **真板**。仅在确认目标和 Flash 布局后进行。请单列实际测试过的设备和步骤。参见[真板说明](docs/tutorials/03-real-bringup-and-bind.md)。
@@ -28,3 +28,5 @@
 ## English
 
 Start with a reproducible board case, a small parser fixture, a test, or a tutorial. Branch from `main` and open a focused pull request with the commands you ran, observed results, and any untested paths. Separate simulated results from hardware measurements. Remove serial numbers, credentials, and proprietary designs from public examples.
+
+For the [offline handoff example](docs/examples/board-handoff/README.en.md), run `node evals/runner/run.mjs --flow board-handoff` with Node.js and Python 3.12. Set `FLUX_BRAIN_PY` to the Python executable if it is not available as `python3`. Check both pin traces, all five skill files and the mismatched-net case.

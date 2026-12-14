@@ -1,71 +1,58 @@
-# 不接开发板，复现一次板卡交接
+# 把一块板的排障经验交给下一个 AI 助手
 
-同事给了你一个传感器工程。惯性传感器 U2 接到哪两个引脚？上次导入时，为什么查不到它们？这个例子用仓库里的解析器找出连线，记下一条排查经验，再从生成的 `.flux` 文件读回答案。
+[项目首页](../../../README.md) · [实验室实录](../../showcase.md) · [English](README.en.md)
 
-输入是两份教学用的合成片段。[sensor.ioc](sensor.ioc) 定义引脚功能，[sensor.NET](sensor.NET) 列出器件和网络。它们只供解析测试，不能用于制板或烧录。
+你的同事给了一份传感器工程和一条提示，“查不到数据线时，先看 PB7 的标签”。这个例子用工作台的实际解析器找出两条连线，再检查同一条提示是否出现在板卡档案和 AI 助手的排障指南里。
+
+![合成教学工程。STM32F103C8T6 的 PB6 经 IMU_SCL 接到 U2 的 SCL，PB7 经 IMU_SDA 接到 U2 的 SDA。](../../media/workbench/nets.png)
 
 ## 运行示例
 
-下载或克隆[仓库](https://github.com/DataFlux-Robot/FLUXworkbench)，在仓库根目录运行。使用带 SQLite FTS5 的 Python 3.12，无需桌面应用、模型密钥、联网或 USB 设备。
+准备带 SQLite FTS5 的 Python 3.12。已有源码时，只需要最后一条命令。计算和文件读写均在本机完成，无需安装第三方包、桌面应用或模型，也不会连接 USB 设备。
 
 ```bash
-git clone https://github.com/DataFlux-Robot/FLUXworkbench.git
+git clone --depth 1 https://github.com/DataFlux-Robot/FLUXworkbench.git
 cd FLUXworkbench
+python3 -X utf8 docs/examples/board-handoff/demo.py
 ```
 
-在 Bash 中复制下方整段。也可以只把从 `import json` 到最后一行 `print(...)` 的代码保存为仓库根目录的 `handoff_demo.py`，运行 `python -B handoff_demo.py`。
-
-```bash
-python3.12 -B - <<'PY'
-import json
-import sys
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
-sys.path.insert(0, "brain")
-from flux_brain import asset_store, devready, pcb_ingest
-
-with TemporaryDirectory() as temp:
-    asset_store.set_workspace(temp)
-    profiles = str(Path(temp) / "boards.json")
-    board = "sensor-demo"
-    result = pcb_ingest.ingest_design("docs/examples/board-handoff", profiles, board)
-    if "error" in result:
-        raise RuntimeError(result["error"])
-    pcb = asset_store.get_asset(result["asset_id"])["characterization"]
-    for row in pcb["device_map"]:
-        print(row["gpio"], row["signal"], "->", *row["connects_to"])
-
-    record = devready.compose_devready(board, profiles)
-    path = Path(record["flux_path"])
-    lesson = "Match the I2C pin labels to the IMU net names."
-    devready.add_board_lesson(board, "Missing GPIO labels", lesson, profiles)
-
-    # A teammate can read this JSON file without querying the asset database.
-    data = json.loads(path.read_text(encoding="utf-8"))["characterization"]
-    pins = {p["pin"]: p["signal"] for p in data["body"]["pinmap"]["pins"]}
-    assert pins == {"PB6": "I2C1_SCL", "PB7": "I2C1_SDA"}
-    pairs = [(row["gpio"], row["net"]) for row in pcb["device_map"]]
-    assert pairs == [("PB6", "IMU_SCL"), ("PB7", "IMU_SDA")], pairs
-    assert data["mind"]["memory"][-1]["fix"] == lesson
-    print(path.name, "|", data["mind"]["memory"][-1]["fix"])
-PY
-```
-
-## 对照结果
+Windows 可将命令开头的 `python3` 换成 `py -3.12`。示例默认使用临时工作区，退出时清理，不改动你的板卡库。
 
 ```text
-PB6 I2C1_SCL -> DemoIMU(U2.SCL)
-PB7 I2C1_SDA -> DemoIMU(U2.SDA)
-sensor-demo.flux | Match the I2C pin labels to the IMU net names.
+PB6 -> IMU_SCL -> DemoIMU(U2.SCL)
+PB7 -> IMU_SDA -> DemoIMU(U2.SDA)
+sensor-demo.flux -> 5 skills
+sensor-demo-troubleshoot/SKILL.md
+Check that the PB7 label matches IMU_SDA in the netlist.
 ```
 
-前两行来自设计文件。最后一行是示例中手动写入、再从档案读回的经验。脚本退出时会清理临时工作区，保留你原有的板卡库。
+## 保留一份可以检查的结果
 
-## 换一个条件再试
+指定一个尚不存在的目录，保存这次运行生成的文件。
 
-在副本中把 `sensor.NET` 中的 `NODENAME IMU_SDA` 改为 `NODENAME UNRELATED`，保留引脚配置不变。重新运行时，第二行会退回到物理引脚 `U1.43`，连线断言也会失败。恢复 `IMU_SDA` 再运行即可对照。这个差别解释了为什么交接时需要保留网络名。
+```bash
+python3 -X utf8 docs/examples/board-handoff/demo.py --out handoff
+```
 
-解析器会尝试近似匹配。如果引脚标签缺失或相似，例如 `IMU_SCL` 和 `IMU_SDA` 共有前缀，同一 GPIO 可能被分配给两条网络。实际项目仍需按原理图复核引脚和网络。这个例子验证的是文件解析和档案读写，电气连接与固件行为需要另行实测。
+| 打开哪个文件 | 可以核对什么 |
+| --- | --- |
+| [sensor.ioc](sensor.ioc) 与 [sensor.NET](sensor.NET) | 引脚功能、网络名，以及传感器 U2 的两个连接点 |
+| `handoff/sensor-demo.flux` | 在 JSON 的 `characterization.body.pinmap.pins` 和 `characterization.mind.memory` 查看引脚与人工写入的经验 |
+| `handoff/skills/skills.json` | 五份指南的名称和路径，分别对应导航、设备接入、需求澄清、构建、排障 |
+| `handoff/skills/sensor-demo-troubleshoot/SKILL.md` | 搜索 `IMU_SDA`，确认手写提示已传给排障指南 |
 
-[解析器源码](../../../brain/flux_brain/pcb_ingest.py) · [档案源码](../../../brain/flux_brain/devready.py) · [查看桌面演示](../../tutorials/README.md) · [返回项目首页](../../../README.md)
+这些指南由模板生成。示例只保存供审阅的文件，不会把它们安装到任何智能体。教学输入是合成片段，不能据此接线、烧录或配置设备权限。
+
+## 试着让交接失败
+
+在仓库根目录新建 `broken` 目录，把 [sensor.ioc](sensor.ioc) 和 [sensor.NET](sensor.NET) 复制进去。只把副本中的 `NODENAME IMU_SDA` 改成 `NODENAME UNRELATED`，然后运行下面的命令。
+
+```bash
+python3 -X utf8 docs/examples/board-handoff/demo.py --design broken
+```
+
+这一次，数据线无法对应到预期的 PB7，示例会显示 `Wiring mismatch` 并以非零状态退出。恢复原网络名再运行，即可对照前后结果。
+
+这个检查只适用于图中的两条指定连线。现有解析器支持近似匹配，缺失标签时可能把相似网络误配给同一引脚。实际工程请对照原理图复核，电气连接与固件行为还需另行实测。
+
+[示例源码](demo.py) · [连线解析](../../../brain/flux_brain/pcb_ingest.py) · [生成板卡档案](../../../brain/flux_brain/devready.py) · [生成技能](../../../brain/flux_brain/board_skillgen.py) · [回归测试](../../../evals/flows/board-handoff.flow.mjs)

@@ -51,6 +51,8 @@ Windows 下可以设置 `FLUX_BRAIN_PY` 指向虚拟环境中的 `python.exe`。
 
 ## English quick start
 
+For a first experiment with no desktop dependencies, try the [offline board handoff](docs/examples/board-handoff/README.en.md). You can inspect the generated files without installing them.
+
 Choose the Windows x64 installer, Apple Silicon disk image, or Linux AppImage / Debian package from [Releases](https://github.com/DataFlux-Robot/FLUXworkbench/releases/latest). Python is bundled. For a first run, disconnect debug probes and select **Run preempt demo**. Model-backed features require a configured model.
 
 **Before connecting a board**, check the target flash layout and back up your data. Workbench may select a real target automatically, halt or reset it, then erase a flash sector and write a binding record. Use the [offline example](docs/examples/board-handoff/README.md) to explore the data flow without a device.
