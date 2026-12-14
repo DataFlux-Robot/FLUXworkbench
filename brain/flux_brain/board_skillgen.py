@@ -18,7 +18,8 @@ from . import asset_store
 
 
 def _fm(name: str, description: str) -> str:
-    """SKILL.md frontmatter block."""
+    """Quote descriptions so YAML preserves apostrophes, colons and newlines."""
+    description = json.dumps(description, ensure_ascii=False)
     return f"---\nname: {name}\ndescription: {description}\n---\n\n"
 
 
