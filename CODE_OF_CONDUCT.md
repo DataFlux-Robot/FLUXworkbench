@@ -2,7 +2,7 @@
 
 ## Our commitment
 
-We are committed to making participation in the OpenWork community a harassment-free
+We are committed to making participation in the Flux Workbench community a harassment-free
 experience for everyone, regardless of age, body size, disability, ethnicity, sex
 characteristics, gender identity and expression, level of experience, education,
 socio-economic status, nationality, personal appearance, race, religion, or sexual
@@ -39,12 +39,13 @@ to behavior they deem inappropriate, threatening, offensive, or harmful.
 ## Scope
 
 This Code of Conduct applies within all community spaces, including GitHub issues,
-pull requests, discussions, and direct interactions in official OpenWork channels.
+pull requests, discussions, and direct interactions in official Flux Workbench channels.
 
 ## Reporting
 
-If you experience or witness unacceptable behavior, report it to
-`benjamin.shafii@gmail.com` with as much context as possible.
+If you experience or witness unacceptable behavior, contact the maintainers privately
+through the [DataFlux Dynamics contact page](https://www.datafluxdynamics.ltd/en/contact/).
+Ask for a private follow-up before sharing any sensitive details.
 
 All reports will be reviewed and investigated promptly and fairly.
 

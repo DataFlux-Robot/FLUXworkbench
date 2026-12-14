@@ -8,7 +8,9 @@
 
 ## 一句话价值 / Hook
 
-> 一块自定义板、没有厂商件、没有 SVD——只要它有设计文件，贴个 GitHub 链接，studio 就能自动认出 MCU、所有引脚、外设，还画出「哪个引脚连了哪个器件」的交互图。
+> 一块自定义板、没有厂商件、没有 SVD——如果有受支持的 CubeMX 配置与网表，工作台可以提取 MCU、引脚和外设，生成可交互的连线图。
+
+实际使用时请对照原理图复核近似匹配的网络名。也可以先运行[离线交接示例](../examples/board-handoff/README.md)。
 
 ## 前置准备 / Setup
 
@@ -39,12 +41,13 @@
 ## 可复现验证（录制前自测通过）
 
 ```bash
-cd /home/exuber/CODE/FLUXworkbench
+# 从仓库根目录执行
 git clone --depth 1 https://github.com/cfrpg/Vigilator ~/.flux/projects/Vigilator
 brain/.venv/bin/python -c "
 import sys; sys.path.insert(0,'brain')
-from flux_brain import pcb_ingest, os
-out = pcb_ingest.ingest_design(os.path.expanduser('~/.flux/projects/Vigilator'), 'skills/boards.json')
+import os
+from flux_brain import pcb_ingest
+out = pcb_ingest.ingest_design(os.path.expanduser('~/.flux/projects/Vigilator'))
 print(out['mcu'], out['pin_count'], 'pins', out['board_devices'])"
 # 期望：STM32L031F6Px 15 pins ['…','U5=MLX90640','U6=CH343P',…]
 ```

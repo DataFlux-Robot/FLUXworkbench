@@ -1,11 +1,10 @@
-# 剧本 02 — 设备上机（插上任意 MCU，自动识别→建档→入库）
+# 剧本 02 — 设备上机（接入已适配的开发板，自动识别→建档→入库）
 
 ![demo](media/02-device-onboard.gif)
 
 > ↑ 真实页检测→一键上机，识别探针+序列号+芯片，2955 寄存器入库
 
-
-**视频文件**：`media/02-device-onboard.mp4` · **时长**：~2min
+**操作动图** [GIF](media/02-device-onboard.gif) · 建议讲解时长约 2 分钟
 
 ## 一句话价值
 > 插上一块从没配置过的开发板，studio 自动认出探针、读出序列号、找到芯片、拉取寄存器手册、建立档案——你只点一个按钮。
@@ -33,11 +32,11 @@
 ```bash
 lsusb | grep 0483   # 期望 0483:374e (STLINK-V3)
 # studio 内点检测→一键上机；或 headless:
-FLUX_HOME=/tmp/onbtest brain/.venv/bin/python -c "
+FLUX_HOME="$(mktemp -d)" brain/.venv/bin/python -c "
 import sys; sys.path.insert(0,'brain'); from flux_brain import onboard
 print(onboard.onboard('skills/boards.json', board='nucleo-h743zi2')['steps'])"
 ```
 
 ## 真实数据锚点
-- 探针：ST-Link/V3，USB `0483:374e`，SN `004600293438510C34313939`
+- 探针：ST-Link/V3，USB `0483:374e`，SN `已隐去`
 - 芯片：STM32H743ZI；SVD 入库 128 外设 / 2955 寄存器

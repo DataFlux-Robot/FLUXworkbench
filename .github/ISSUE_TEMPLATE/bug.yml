@@ -1,65 +1,48 @@
-name: Bug report
-description: Report a problem in OpenWork
-title: "[Bug]: "
-labels:
-  - bug
+name: 故障报告 / Bug report
+description: 报告 Flux Workbench 中可以复现的问题。Report a reproducible problem.
+title: "[Bug] "
+labels: ["bug"]
 body:
-  - type: textarea
-    id: summary
+  - type: markdown
     attributes:
-      label: Summary
-      description: What's not working / wrong?
+      value: |
+        本表单内容公开。请移除密钥、序列号和客户资料。安全问题请参阅 SECURITY.md。
+        This report is public. Remove sensitive data. For security issues see SECURITY.md.
+  - type: input
+    id: environment
+    attributes:
+      label: 工作台版本与操作系统 / Version and OS
+      placeholder: v0.1.10, Ubuntu 24.04
+    validations:
+      required: true
+  - type: dropdown
+    id: backend
+    attributes:
+      label: 测试环境 / Backend
+      options:
+        - mock
+        - sim
+        - real
+        - 不适用或不确定 / Other or unknown
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: To Reproduce
-      description: "Minimal Steps to reproduce the issue:"
-      placeholder: |
-        1. Go to '...'
-        2. Click on '....'
-        3. Scroll down to '....'
-        4. See error
+      label: 最小复现步骤 / Minimal steps to reproduce
+      description: 涉及硬件时请附板卡型号、芯片与探针类型。Include board and probe models if relevant.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
-      description: A short description of what you expected to happen.
+      label: 预期结果 / Expected result
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior
-      description: A short description of what actually happened.
+      label: 实际结果 / Actual result
+      description: 可以附脱敏截图或相关日志片段。Redacted screenshots or logs are welcome.
     validations:
       required: true
-  - type: textarea
-    id: screenshots
-    attributes:
-      label: Screenshots (optional)
-      description: If applicable, add screenshots or a video to help explain your problem.
-    validations:
-      required: false
-  - type: textarea
-    id: desktop_info
-    attributes:
-      label: OW version & Desktop info (optional) 
-      description: |
-        Include OS and OpenWork version if possible.
-        OpenWork version: Settings > General.
-      placeholder: |
-        - OpenWork version: [e.g. 0.1.166]
-        - OS: [e.g. macOS Tahoe 26.2]
-    validations:
-      required: false
-  - type: textarea
-    id: additional_context
-    attributes:
-      label: Additional context (optional)
-      description: Add any other context about the problem here.
-    validations:
-      required: false

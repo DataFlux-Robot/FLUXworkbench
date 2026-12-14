@@ -42,7 +42,7 @@ mp4 若走 Git LFS：`git lfs track "docs/tutorials/media/*.mp4"`。
 
 ## 录制前环境准备 / Pre-flight
 
-统一在剧本各自的「前置准备」里；通用项：
-- studio 已构建：`cd /home/exuber/CODE/FLUXworkbench && pnpm dev`
+按各教程准备演示环境。
+- 启动工作台请运行 `pnpm dev`（仓库根目录）
 - 关掉桌宠首启气泡以外的干扰通知
 - 清一个干净的 workspace（避免旧资产刷屏）：新建一个空 workspace 再录

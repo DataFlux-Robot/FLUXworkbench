@@ -2,16 +2,15 @@
 
 ![demo](media/04-devready-asset.gif)
 
-> ↑ DevReady 资产详情：序列号 + 六个页签（引脚/RTOS/记忆/离线资料/.flux）
+> ↑ DevReady 资产详情：查看板卡标识、引脚、调试历史与 .flux 文件
 
-
-**视频文件**：`media/04-devready-asset.mp4` · **时长**：~2min
+**操作动图** [GIF](media/04-devready-asset.gif) · 建议讲解时长约 2 分钟
 
 ## 一句话价值
-> 每块调通的板子沉淀成一个 `.flux` 文件——BODY（结构/引脚/内存图）+ MIND（RTOS/工具链/踩坑记忆/官方资料）+ JOURNAL（生命记录）。任何人/agent 拿到它，从"这是什么"到"怎么编译"到"哪会踩坑"全知道。
+> 每块调通的板子沉淀成一个 `.flux` 文件——BODY（结构/引脚/内存图）+ MIND（RTOS/工具链/踩坑记忆/官方资料）+ JOURNAL（生命记录）。档案内容取决于已导入的资料和运行记录，未导入的字段可能为空。
 
 ## 前置准备
-- 已有至少一个 devready 资产（跑过剧本 02/03，或 PCB 导入）
+- 已有至少一个 devready 资产（例如通过剧本 02 建档）
 - studio 任意页，右栏资产面板可见
 
 ## 分镜
@@ -27,13 +26,15 @@
 ## 英文字幕
 - "Each brought-up board becomes a `.flux` file: BODY, MIND, JOURNAL."
 - "MIND carries this board's real debugging memory — the exact traps, with fixes."
-- "Official docs travel with the asset — queryable offline."
+- "Cached references are available offline."
 
 ## 可复现验证
+
+下方示例假设在默认工作区已有 NUCLEO-H743ZI2 档案。其他板卡请替换资产 ID。
 ```bash
 brain/.venv/bin/python -c "
 import sys,json; sys.path.insert(0,'brain'); from flux_brain import asset_store
-d=asset_store.get_asset('devready-hpm6e00evk'); c=d['characterization']
+d=asset_store.get_asset('devready-nucleo-h743zi2'); c=d['characterization']
 print('RTOS:',[r['name'] for r in c['mind']['rtos']['available']])
 print('memory lessons:',len(c['mind']['memory']),'| refs:',len(c['mind']['references']))"
 ```

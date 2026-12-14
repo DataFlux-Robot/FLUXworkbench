@@ -1,0 +1,44 @@
+name: 板卡适配 / Board support
+description: 提交希望支持的板卡或分享可复现的适配记录。Request or document a board.
+title: "[Board] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿提供设备序列号、密钥、完整板卡档案或保密设计。只提交有权公开的资料。
+        Remove serial numbers, credentials, and private design files.
+  - type: input
+    id: board
+    attributes:
+      label: 板卡、版本与芯片 / Board, revision and MCU
+      placeholder: NUCLEO-H743ZI2, STM32H743ZI
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: 当前验证情况 / Validation so far
+      options:
+        - 尚未测试 / Request only
+        - 仅设计文件 / Design files only
+        - 模拟或仿真 / Mock or simulation
+        - 真板 / Physical board
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 使用场景与预期结果 / Use case and expected result
+      placeholder: 例如，识别板载探针，并从 SVD 导入寄存器信息。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 环境、已完成的步骤与结果 / Environment, steps and results
+      description: 工作台版本、操作系统、探针型号、工具链和实测结果。Please omit device identifiers.
+  - type: textarea
+    id: references
+    attributes:
+      label: 可公开的参考资料 / Public references
+      description: 厂商文档、开放许可的示例、脱敏后的测试记录。Include sources and licenses where relevant.
