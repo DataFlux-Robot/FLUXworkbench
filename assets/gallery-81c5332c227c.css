@@ -1,0 +1,19 @@
+/* Two new locales, one gallery. Preserve the dark corporate navigation. */
+#root:has(df-gallery)>.site-header{background:#030610;color:#fff;border-bottom:1px solid #2b3648}
+#root:has(df-gallery)>.site-header .brand{gap:11px}
+#root:has(df-gallery)>.site-header .brand img{width:34px;height:34px}
+#root:has(df-gallery)>.site-header .brand-type{gap:3px;line-height:1.15}
+#root:has(df-gallery)>.site-header .brand-type strong{font-size:16px;letter-spacing:.075em}
+#root:has(df-gallery)>.site-header .brand-type>span{font-size:11px;letter-spacing:.02em;color:#99A9BE;text-transform:none}
+#root:has(df-gallery) .desktop-nav a[aria-current=page]{color:#abcaf2}
+#root .mobile-menu{overflow-y:auto;overscroll-behavior:contain;gap:16px}
+#root .mobile-menu nav a{min-height:clamp(42px,7.9dvh,76px);line-height:1.2;padding-block:6px}
+#root .desktop-nav a{white-space:nowrap}
+@media(min-width:1024px) and (max-width:1379px){
+ #root .desktop-nav{gap:clamp(12px,1.55vw,22px)}
+ #root .site-header{padding-inline:3.5vw;gap:20px}
+ #root .desktop-nav a{font-size:clamp(13px,1.2vw,16px)}
+}
+@media(max-width:690px){#root:has(df-gallery)>.site-header{min-height:76px;padding:12px 5%;gap:12px}}
+@media(max-width:365px){#root:has(df-gallery)>.site-header{gap:6px}#root:has(df-gallery)>.site-header .header-contact svg{display:none}}
+df-gallery:not(:defined){display:block;min-height:100dvh}

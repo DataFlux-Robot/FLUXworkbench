@@ -1,0 +1,61 @@
+/* 数瀚衍动 / DataFlux Dynamics · product visual guide, proposed v1.0
+   Keep fonts/ beside this file. Set data-df-theme="dark" on a dark section.
+   This file does not restyle elements. Use the --df-* variables in components. */
+@font-face {
+  font-family: "Hanken Grotesk Variable";
+  src: url("./fonts/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./fonts/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --df-brand: #0033A0;
+  --df-navy: #14233C;
+  --df-white: #FFFFFF;
+  --df-black: #000000;
+  --df-font: "Hanken Grotesk Variable", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --df-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --df-space: 8px;
+  --df-radius: 6px;
+  --df-motion: 180ms;
+}
+:root, [data-df-theme="light"] {
+  --df-bg: #F0F5F9;
+  --df-surface: #FFFFFF;
+  --df-title: #14233C;
+  --df-text: #121B2A;
+  --df-muted: #535B69;
+  --df-rule: #C2CCD5;
+  --df-control-border: #535B69;
+  --df-tint: #DFE9F4;
+  --df-action: #0033A0;
+  --df-on-action: #FFFFFF;
+  --df-focus: #0F42B5;
+  --df-chart-teal: #047D83;
+  --df-positive: #046E74;
+  --df-negative: #B31938;
+}
+[data-df-theme="dark"] {
+  --df-bg: #030610;
+  --df-surface: #070F1D;
+  --df-title: #FFFFFF;
+  --df-text: #E4ECF5;
+  --df-muted: #99A9BE;
+  --df-rule: #2B3648;
+  --df-control-border: #99A9BE;
+  --df-tint: #2B3648;
+  --df-action: #ABCAF2;
+  --df-on-action: #030610;
+  --df-focus: #ABCAF2;
+  --df-chart-teal: #69D2C9;
+  --df-positive: #69D2C9;
+  --df-negative: #FF9CAB;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --df-motion: 0ms; }
+}
